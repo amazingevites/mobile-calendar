@@ -1,0 +1,665 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ADD TO CALENDAR</title>
+  <style>
+    :root {
+      --primary: #9b8880;
+      --primary-hover: #85736c;
+      --bg: #f8f7f4;
+      --card: #ffffff;
+      --text: #222222;
+      --muted: #666666;
+      --border: #e5e5e5;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+    }
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+    body {
+      margin: 0;
+      padding: max(14px, env(safe-area-inset-top)) 12px max(24px, env(safe-area-inset-bottom));
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100dvh;
+    }
+    .card {
+      background: var(--card);
+      width: 100%;
+      max-width: 470px;
+      padding: 24px 18px;
+      border-radius: 18px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.06);
+      border: 1px solid var(--border);
+      margin: auto 0;
+    }
+    @media (min-width: 480px) {
+      body { padding: 24px; align-items: center; }
+      .card { padding: 32px; border-radius: 16px; }
+    }
+
+    .page-title {
+      margin: 0 0 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      text-align: center;
+      color: var(--text);
+    }
+    p.subtitle {
+      margin: 0 0 20px;
+      font-size: 0.9rem;
+      color: var(--muted);
+      text-align: center;
+    }
+    .guest-event-title {
+      margin: 8px 0 16px;
+      font-size: clamp(1.35rem, 6vw, 1.65rem);
+      font-weight: 700;
+      line-height: 1.25;
+      text-align: center;
+      color: var(--text);
+      overflow-wrap: anywhere;
+    }
+    .choose-calendar-label {
+      margin: 20px 0 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #9e9e9e;
+      text-align: left;
+    }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      margin-top: 14px;
+    }
+    input, textarea {
+      width: 100%;
+      min-width: 0;
+      max-width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border: 1px solid #ccc;
+      border-radius: 10px;
+      font-size: 16px; /* Prevents iOS Safari auto-zoom on focus */
+      background: #fff;
+      color: var(--text);
+      appearance: none;
+      -webkit-appearance: none;
+    }
+    input[type="date"],
+    input[type="time"] {
+      display: block;
+      line-height: 1.2;
+    }
+    input::placeholder,
+    textarea::placeholder {
+      color: rgba(102, 102, 102, 0.45);
+    }
+    textarea {
+      resize: vertical;
+      min-height: 78px;
+    }
+    .row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    @media (max-width: 370px) {
+      .row { grid-template-columns: 1fr; gap: 0; }
+    }
+
+    button, .btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      width: 100%;
+      min-height: 48px;
+      text-align: center;
+      padding: 12px 14px;
+      margin-top: 12px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: background 0.2s, color 0.2s, border-color 0.2s;
+    }
+    button:hover, .btn:hover { background: var(--primary-hover); }
+
+    .copy-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+    .copy-row input {
+      flex: 1;
+      min-width: 0;
+      margin-top: 0;
+      font-size: 0.88rem;
+    }
+    .copy-btn {
+      width: auto;
+      min-width: 74px;
+      margin-top: 0;
+      padding: 0 14px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .helper-text {
+      margin: 8px 0 12px;
+      font-size: 0.83rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Preview Guest Page button: white by default, #9b8880 once selected/clicked */
+    .toggle-btn {
+      background: #ffffff;
+      color: #111111;
+      border: 1px solid #d5d0cd;
+      font-weight: 700;
+    }
+    .toggle-btn:hover {
+      background: #f5f3f1;
+      color: #111111;
+    }
+    .toggle-btn.selected,
+    .toggle-btn.selected:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    /* Reference-inspired event details card */
+    .event-meta {
+      background: #f6f3ee;
+      padding: 18px 16px;
+      border-radius: 18px;
+      margin-bottom: 14px;
+    }
+    @media (min-width: 480px) {
+      .event-meta { padding: 20px 22px; }
+    }
+    .meta-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+    .meta-row + .meta-row {
+      margin-top: 15px;
+    }
+    .meta-icon-box {
+      width: 26px;
+      height: 26px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+    .meta-content {
+      min-width: 0;
+      flex: 1;
+    }
+    .meta-label {
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #8f8b86;
+      margin-bottom: 3px;
+    }
+    .meta-value {
+      font-size: 1rem;
+      font-weight: 500;
+      color: #1c1c1c;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+
+    /* Guest page calendar buttons: white with black text by default, #9b8880 when selected */
+    .guest-btn {
+      background: #ffffff;
+      color: #111111;
+      border: 1px solid #d5d0cd;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      padding: 13px 14px;
+    }
+    .guest-btn:hover {
+      background: #f5f3f1;
+      color: #111111;
+    }
+    .guest-btn.selected,
+    .guest-btn.selected:hover {
+      background: var(--primary);
+      color: #ffffff;
+      border-color: var(--primary);
+    }
+
+    #output-box {
+      margin-top: 20px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+      display: none;
+    }
+    .hidden { display: none; }
+
+    .icon-svg {
+      width: 19px;
+      height: 19px;
+      flex-shrink: 0;
+    }
+    .yahoo-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      border-radius: 5px;
+      background: #6001d2;
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 0.92rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+
+    .fine-print {
+      font-size: 0.74rem;
+      color: #9e9e9e;
+      opacity: 0.72;
+      text-align: center;
+      margin-top: 22px;
+      line-height: 1.45;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- VIEW 1: GENERATOR FORM -->
+  <div class="card" id="generator-view">
+    <h1 class="page-title">ADD TO CALENDAR</h1>
+    <p class="subtitle">Fill in your event details to create your link.</p>
+
+    <form id="event-form">
+      <label for="title">Event Name *</label>
+      <input type="text" id="title" placeholder="e.g., Ariah's 1st Birthday" required />
+
+      <div class="row">
+        <div>
+          <label for="start-date">Start Date *</label>
+          <input type="date" id="start-date" required />
+        </div>
+        <div>
+          <label for="end-date">End Date</label>
+          <input type="date" id="end-date" />
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="start-time">Start Time</label>
+          <input type="time" id="start-time" />
+        </div>
+        <div>
+          <label for="end-time">End Time</label>
+          <input type="time" id="end-time" />
+        </div>
+      </div>
+
+      <label for="location">Location</label>
+      <input type="text" id="location" placeholder="e.g., 123 Garden Lane" />
+
+      <label for="details">Notes (Optional)</label>
+      <textarea id="details" placeholder="Optional details, dress code, or RSVP note..."></textarea>
+
+      <button type="submit">Generate My Calendar Link</button>
+    </form>
+
+    <div id="output-box">
+      <label for="generated-url">Your Calendar Link:</label>
+      <div class="copy-row">
+        <input type="text" id="generated-url" readonly />
+        <button type="button" class="copy-btn" id="copy-btn">Copy</button>
+      </div>
+      <p class="helper-text">Paste this link into your calendar button in Canva so guests can add the event to their calendar.</p>
+      <a id="preview-link" class="btn toggle-btn" target="_blank" rel="noopener">Preview Guest Page</a>
+    </div>
+
+    <p class="fine-print">Created for Amazing E-vites customers only. You may not resell, redistribute, or share this tool.</p>
+  </div>
+
+  <!-- VIEW 2: GUEST SAVE-THE-DATE PAGE -->
+  <div class="card hidden" id="guest-view">
+    <h1 class="page-title">SAVE THE DATE</h1>
+    <h2 id="view-title" class="guest-event-title"></h2>
+
+    <div class="event-meta">
+      <!-- DATE -->
+      <div id="view-date-wrap" class="meta-row hidden">
+        <div class="meta-icon-box" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24">
+            <rect x="3" y="4" width="18" height="17" rx="3" fill="#ffffff" stroke="#c8c2ba" stroke-width="1.2"/>
+            <path d="M3 7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3v3H3V7z" fill="#d94e4e"/>
+            <circle cx="8" cy="14" r="1.2" fill="#8f8b86"/>
+            <circle cx="12" cy="14" r="1.2" fill="#8f8b86"/>
+            <circle cx="16" cy="14" r="1.2" fill="#8f8b86"/>
+            <circle cx="8" cy="18" r="1.2" fill="#8f8b86"/>
+            <circle cx="12" cy="18" r="1.2" fill="#8f8b86"/>
+          </svg>
+        </div>
+        <div class="meta-content">
+          <div class="meta-label">DATE</div>
+          <div id="view-date" class="meta-value"></div>
+        </div>
+      </div>
+
+      <!-- TIME -->
+      <div id="view-time-wrap" class="meta-row hidden">
+        <div class="meta-icon-box" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24">
+            <circle cx="12" cy="12" r="9.5" fill="#f3f4f6" stroke="#9ca3af" stroke-width="1.5"/>
+            <path d="M12 7v5l3.5 2" fill="none" stroke="#374151" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div class="meta-content">
+          <div class="meta-label">TIME</div>
+          <div id="view-time" class="meta-value"></div>
+        </div>
+      </div>
+
+      <!-- LOCATION -->
+      <div id="view-location-wrap" class="meta-row hidden">
+        <div class="meta-icon-box" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24">
+            <path d="M12 2.5a7 7 0 0 0-7 7c0 5.25 7 12 7 12s7-6.75 7-12a7 7 0 0 0-7-7z" fill="#ea4335"/>
+            <circle cx="12" cy="9.5" r="2.6" fill="#ffffff"/>
+          </svg>
+        </div>
+        <div class="meta-content">
+          <div class="meta-label">LOCATION</div>
+          <div id="view-location" class="meta-value"></div>
+        </div>
+      </div>
+
+      <!-- NOTES -->
+      <div id="view-details-wrap" class="meta-row hidden">
+        <div class="meta-icon-box" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#6001d2" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+        </div>
+        <div class="meta-content">
+          <div class="meta-label">NOTES</div>
+          <div id="view-details" class="meta-value"></div>
+        </div>
+      </div>
+    </div>
+
+    <p class="choose-calendar-label">CHOOSE YOUR CALENDAR</p>
+
+    <!-- Google Calendar (colored G logo) -->
+    <a id="btn-google" class="btn guest-btn" target="_blank" rel="noopener">
+      <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.5-1.14 2.77-2.4 3.62v3.01h3.88c2.27-2.09 3.54-5.17 3.54-9.37z"/>
+        <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.01c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.26v3.1C3.23 21.3 7.27 24 12 24z"/>
+        <path fill="#FBBC05" d="M5.28 14.28c-.24-.72-.38-1.49-.38-2.28s.14-1.56.38-2.28V6.62H1.26C.46 8.21 0 10.05 0 12s.46 3.79 1.26 5.38l4.02-3.1z"/>
+        <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.27 0 3.23 2.7 1.26 6.62l4.02 3.1c.95-2.85 3.6-4.97 6.72-4.97z"/>
+      </svg>
+      <span>Add to Google Calendar</span>
+    </a>
+
+    <!-- Apple Calendar (Apple logo) -->
+    <button id="btn-ics" class="btn guest-btn" type="button">
+      <svg class="icon-svg" viewBox="0 0 24 24" fill="#3b3b3d" aria-hidden="true">
+        <path d="M16.365 1.43c0 1.14-.493 2.27-1.177 3.08-.744.9-1.99 1.57-2.987 1.57-.12 0-.23-.02-.3-.03-.01-.06-.04-.22-.04-.39 0-1.15.572-2.27 1.206-2.98.804-.94 2.142-1.64 3.248-1.68.03.13.05.28.05.43zm4.565 15.71c-.03.07-.463 1.58-1.518 3.12-.945 1.34-1.94 2.71-3.43 2.71-1.517 0-1.9-.88-3.63-.88-1.698 0-2.302.91-3.67.91-1.377 0-2.332-1.26-3.428-2.8-1.287-1.82-2.323-4.63-2.323-7.28 0-4.28 2.797-6.55 5.552-6.55 1.448 0 2.675.95 3.6.95.865 0 2.222-1.01 3.902-1.01.613 0 2.886.06 4.374 2.19-.13.09-2.383 1.37-2.383 4.19 0 3.26 2.854 4.42 2.955 4.45z"/>
+      </svg>
+      <span>Add to Apple Calendar (.ics)</span>
+    </button>
+
+    <!-- Outlook / Office 365 (Outlook blue calendar icon) -->
+    <a id="btn-outlook" class="btn guest-btn" target="_blank" rel="noopener">
+      <svg class="icon-svg" viewBox="0 0 24 24" aria-hidden="true">
+        <rect x="2" y="3" width="20" height="18" rx="3" fill="#0078D4"/>
+        <rect x="6" y="7" width="12" height="10" rx="1.5" fill="#FFFFFF"/>
+        <rect x="6" y="7" width="12" height="3.5" fill="#28A8EA"/>
+        <circle cx="12" cy="14" r="1.5" fill="#0078D4"/>
+      </svg>
+      <span>Add to Outlook / Office 365</span>
+    </a>
+
+    <!-- Yahoo Calendar (purple Yahoo badge with Y! mark) -->
+    <a id="btn-yahoo" class="btn guest-btn" target="_blank" rel="noopener">
+      <span class="yahoo-badge" aria-hidden="true">Y!</span>
+      <span>Add to Yahoo Calendar</span>
+    </a>
+
+    <p class="fine-print">Created by Amazing E-vites</p>
+  </div>
+
+  <script>
+    const params = new URLSearchParams(window.location.search);
+
+    function pad2(n) { return String(n).padStart(2, '0'); }
+
+    function buildCalStamp(dateStr, timeStr, isEnd = false) {
+      if (!dateStr) return '';
+      const cleanDate = dateStr.replace(/-/g, '');
+      if (!timeStr) {
+        if (!isEnd) return cleanDate;
+        const d = new Date(dateStr + 'T00:00:00');
+        d.setDate(d.getDate() + 1);
+        return `${d.getFullYear()}${pad2(d.getMonth() + 1)}${pad2(d.getDate())}`;
+      }
+      const cleanTime = timeStr.replace(/:/g, '').padEnd(6, '0').slice(0, 6);
+      return `${cleanDate}T${cleanTime}`;
+    }
+
+    function buildIsoLocal(dateStr, timeStr) {
+      if (!dateStr) return '';
+      return `${dateStr}T${timeStr || '09:00'}:00`;
+    }
+
+    function formatDateLong(dateStr) {
+      if (!dateStr) return '';
+      const d = new Date(`${dateStr}T00:00:00`);
+      if (isNaN(d)) return dateStr;
+      return d.toLocaleDateString(undefined, {
+        weekday: 'long', month: 'long', day: 'numeric', year: 'numeric'
+      });
+    }
+
+    function formatTime12(timeStr) {
+      if (!timeStr) return '';
+      const [hRaw, mRaw = '00'] = timeStr.split(':');
+      const h = Number(hRaw);
+      if (Number.isNaN(h)) return timeStr;
+      const period = h >= 12 ? 'PM' : 'AM';
+      const h12 = h % 12 || 12;
+      return `${h12}:${mRaw.slice(0, 2)} ${period}`;
+    }
+
+    if (params.has('title')) {
+      document.getElementById('generator-view').classList.add('hidden');
+      document.getElementById('guest-view').classList.remove('hidden');
+
+      const title = params.get('title') || 'Event';
+      const startDate = params.get('startDate') || '';
+      const endDate = params.get('endDate') || startDate;
+      const startTime = params.get('startTime') || '';
+      const endTime = params.get('endTime') || '';
+      const location = params.get('location') || '';
+      const details = params.get('details') || '';
+
+      const effectiveEndTime = endTime || startTime;
+      const startCal = buildCalStamp(startDate, startTime, false);
+      const endCal = buildCalStamp(endDate, effectiveEndTime, true);
+      const datesRange = startCal && endCal ? `${startCal}/${endCal}` : (startCal ? `${startCal}/${startCal}` : '');
+
+      document.title = `${title} — SAVE THE DATE`;
+      document.getElementById('view-title').textContent = title;
+
+      if (startDate) {
+        const startDateText = formatDateLong(startDate);
+        const endDateText = endDate && endDate !== startDate ? formatDateLong(endDate) : '';
+        document.getElementById('view-date').textContent = endDateText ? `${startDateText} – ${endDateText}` : startDateText;
+        document.getElementById('view-date-wrap').classList.remove('hidden');
+      }
+      if (startTime || endTime) {
+        const startTimeText = startTime ? formatTime12(startTime) : '';
+        const endTimeText = endTime && endTime !== startTime ? formatTime12(endTime) : '';
+        document.getElementById('view-time').textContent = endTimeText ? `${startTimeText} – ${endTimeText}` : startTimeText;
+        document.getElementById('view-time-wrap').classList.remove('hidden');
+      }
+      if (location) {
+        document.getElementById('view-location').textContent = location;
+        document.getElementById('view-location-wrap').classList.remove('hidden');
+      }
+      if (details) {
+        document.getElementById('view-details').textContent = details;
+        document.getElementById('view-details-wrap').classList.remove('hidden');
+      }
+
+      // Google Calendar
+      const gcalUrl = new URL('https://calendar.google.com/calendar/render');
+      gcalUrl.searchParams.set('action', 'TEMPLATE');
+      gcalUrl.searchParams.set('text', title);
+      if (datesRange) gcalUrl.searchParams.set('dates', datesRange);
+      if (details) gcalUrl.searchParams.set('details', details);
+      if (location) gcalUrl.searchParams.set('location', location);
+      document.getElementById('btn-google').href = gcalUrl.toString();
+
+      // Outlook
+      const outlookUrl = new URL('https://outlook.live.com/calendar/0/deeplink/compose');
+      outlookUrl.searchParams.set('path', '/calendar/action/compose');
+      outlookUrl.searchParams.set('rru', 'addevent');
+      outlookUrl.searchParams.set('subject', title);
+      if (startDate) outlookUrl.searchParams.set('startdt', buildIsoLocal(startDate, startTime));
+      if (endDate) outlookUrl.searchParams.set('enddt', buildIsoLocal(endDate, effectiveEndTime || '10:00'));
+      if (details) outlookUrl.searchParams.set('body', details);
+      if (location) outlookUrl.searchParams.set('location', location);
+      document.getElementById('btn-outlook').href = outlookUrl.toString();
+
+      // Yahoo Calendar
+      const yahooUrl = new URL('https://calendar.yahoo.com/');
+      yahooUrl.searchParams.set('v', '60');
+      yahooUrl.searchParams.set('view', 'd');
+      yahooUrl.searchParams.set('type', '20');
+      yahooUrl.searchParams.set('title', title);
+      if (startCal) yahooUrl.searchParams.set('st', startCal);
+      if (endCal) yahooUrl.searchParams.set('et', endCal);
+      if (details) yahooUrl.searchParams.set('desc', details);
+      if (location) yahooUrl.searchParams.set('in_loc', location);
+      document.getElementById('btn-yahoo').href = yahooUrl.toString();
+
+      // Highlight selected calendar button in #9b8880
+      const guestButtons = document.querySelectorAll('.guest-btn');
+      guestButtons.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          guestButtons.forEach((b) => b.classList.remove('selected'));
+          btn.classList.add('selected');
+        });
+      });
+
+      // Apple Calendar (.ics)
+      document.getElementById('btn-ics').addEventListener('click', () => {
+        const lines = [
+          'BEGIN:VCALENDAR',
+          'VERSION:2.0',
+          'PRODID:-//AmazingEvites//AddToCalendar//EN',
+          'BEGIN:VEVENT',
+          `SUMMARY:${title.replace(/\n/g, ' ')}`
+        ];
+        if (startCal) lines.push(`DTSTART:${startCal}`);
+        if (endCal) lines.push(`DTEND:${endCal}`);
+        if (details) lines.push(`DESCRIPTION:${details.replace(/\n/g, '\\n')}`);
+        if (location) lines.push(`LOCATION:${location.replace(/\n/g, ' ')}`);
+        lines.push('END:VEVENT', 'END:VCALENDAR');
+
+        const blob = new Blob([lines.join('\r\n')], { type: 'text/calendar;charset=utf-8' });
+        const link = document.createElement('a');
+        link.href = URL.createObjectURL(blob);
+        link.download = `${title.replace(/[^a-z0-9]/gi, '_').toLowerCase()}.ics`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+      });
+
+    } else {
+      const previewBtn = document.getElementById('preview-link');
+      previewBtn.addEventListener('click', () => {
+        previewBtn.classList.add('selected');
+      });
+
+      document.getElementById('event-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const url = new URL(window.location.href.split('?')[0]);
+        url.searchParams.set('title', document.getElementById('title').value.trim());
+
+        const sd = document.getElementById('start-date').value;
+        const ed = document.getElementById('end-date').value;
+        const st = document.getElementById('start-time').value;
+        const et = document.getElementById('end-time').value;
+        const loc = document.getElementById('location').value.trim();
+        const det = document.getElementById('details').value.trim();
+
+        if (sd) url.searchParams.set('startDate', sd);
+        if (ed) url.searchParams.set('endDate', ed);
+        if (st) url.searchParams.set('startTime', st);
+        if (et) url.searchParams.set('endTime', et);
+        if (loc) url.searchParams.set('location', loc);
+        if (det) url.searchParams.set('details', det);
+
+        const finalUrl = url.toString();
+        document.getElementById('generated-url').value = finalUrl;
+        previewBtn.href = finalUrl;
+        previewBtn.classList.remove('selected');
+        document.getElementById('output-box').style.display = 'block';
+      });
+
+      document.getElementById('copy-btn').addEventListener('click', async () => {
+        const input = document.getElementById('generated-url');
+        const btn = document.getElementById('copy-btn');
+        try {
+          if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(input.value);
+          } else {
+            input.focus();
+            input.setSelectionRange(0, input.value.length);
+            document.execCommand('copy');
+          }
+          btn.textContent = 'Copied!';
+        } catch {
+          input.focus();
+          input.setSelectionRange(0, input.value.length);
+          btn.textContent = 'Select';
+        }
+        setTimeout(() => { btn.textContent = 'Copy'; }, 2000);
+      });
+    }
+  </script>
+</body>
+</html>
